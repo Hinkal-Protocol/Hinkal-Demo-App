@@ -16,13 +16,13 @@ export const TabButton = ({
   if (disabled) {
     return (
       <div
-        className="flex-1 text-hinkal-gray-300 pb-1 opacity-60 cursor-not-allowed"
+        className="text-hinkal-gray-300 px-1 pb-1 opacity-60 cursor-not-allowed whitespace-nowrap"
         title={disabledTooltip}
       >
         <button
           type="button"
           disabled
-          className="h-full flex gap-x-2 justify-center w-full bg-transparent border-none outline-none cursor-not-allowed"
+          className="h-full flex justify-center bg-transparent border-none outline-none cursor-not-allowed whitespace-nowrap"
         >
           {title}
         </button>
@@ -35,11 +35,11 @@ export const TabButton = ({
         isActive
           ? "text-white border-b-primary border-b-[2px] pb-1"
           : "cursor-pointer hover:border-b-[2px] border-b-[#5f4ecd7b] text-hinkal-white-300 pb-1"
-      } hover:border-b-[2px] flex-1 `}
+      } hover:border-b-[2px] px-1 whitespace-nowrap`}
     >
       <button
         type="button"
-        className="h-full flex gap-x-2 justify-center w-full bg-transparent border-none outline-none"
+        className="h-full flex justify-center bg-transparent border-none outline-none whitespace-nowrap"
         onClick={onClick}
       >
         {title}

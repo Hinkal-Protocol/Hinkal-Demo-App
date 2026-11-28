@@ -5,6 +5,10 @@ export enum AppTab {
   Swap,
   MultiSend,
   Receive,
+  Bridge,
+  Recover,
+  PrivateBridge,
+  DepositAddress,
 }
 
 export type Network = {
