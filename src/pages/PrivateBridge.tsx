@@ -20,6 +20,7 @@ import { BRIDGE_DESTINATION_CHAIN_IDS } from "../constants/bridge.constants";
 import { getShieldedBalanceWei } from "../utils/balance.utils";
 import { getAmountInToken, getAmountInWei } from "../utils/amount.utils";
 import { findToken } from "../utils/token.utils";
+import { receiveVaultNetworkOf } from "../utils/receiveVaultNetwork";
 
 type BridgeOutcome = PrivateBridgeResult & { destinationToken: Token };
 
@@ -94,6 +95,15 @@ export const PrivateBridge = () => {
     }
   }, [selectedToken, bridgeAmount, chainBalances, chainId]);
 
+  // SDK can auto-create your vault only within the same network type.
+  const recipientRequired = useMemo(() => {
+    if (!chainId) return false;
+    return (
+      receiveVaultNetworkOf(chainId) !==
+      receiveVaultNetworkOf(destinationChainId)
+    );
+  }, [chainId, destinationChainId]);
+
   const handleBridge = useCallback(() => {
     if (!selectedToken || !destinationToken) return;
     setOutcome(undefined);
@@ -118,6 +128,8 @@ export const PrivateBridge = () => {
     if (!selectedToken || !destinationToken) return "Select a token";
     if (!bridgeAmount || Number(bridgeAmount) === 0) return "Enter an amount";
     if (exceedsBalance) return "Insufficient balance";
+    if (recipientRequired && !recipientAddress.trim())
+      return "Enter deposit address";
     return "Bridge";
   };
 
@@ -170,14 +182,19 @@ export const PrivateBridge = () => {
           htmlFor="bridgeRecipientAddress"
           className="text-white pl-[5%] text-[14px] font-[300]"
         >
-          Recipient deposit address (optional)
+          Recipient deposit address
+          {recipientRequired ? " (required)" : " (optional)"}
         </label>
         <input
           id="bridgeRecipientAddress"
           type="text"
-          placeholder={`Deposit address on ${getChainName(
-            destinationChainId,
-          )}, empty = your own`}
+          placeholder={
+            recipientRequired
+              ? `Deposit address on ${getChainName(destinationChainId)}`
+              : `Deposit address on ${getChainName(
+                  destinationChainId,
+                )}, empty = your own`
+          }
           className="bg-hinkal-blue-900 h-10 w-[90%] rounded-lg ml-[5%] text-[16px] pl-2 outline-none placeholder:text-[13.5px] mt-1 text-white"
           disabled={isProcessing}
           onChange={(e) => setRecipientAddress(e.target.value)}

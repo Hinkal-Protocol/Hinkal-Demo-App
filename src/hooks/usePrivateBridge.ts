@@ -2,6 +2,7 @@ import { useState, useCallback } from "react";
 import { Hinkal } from "@hinkal/common";
 import { useAppContext } from "../AppContext";
 import { waitForTransaction } from "../utils/waitForTransaction";
+import { receiveVaultNetworkOf } from "../utils/receiveVaultNetwork";
 import { Token } from "../types";
 
 export type PrivateBridgeResult = Awaited<
@@ -38,8 +39,19 @@ export const usePrivateBridge = ({
         if (!amount || parseFloat(amount) <= 0)
           throw new Error("Invalid amount");
 
-        // Without a recipient the SDK bridges to the caller's own deposit
-        // address on the destination chain. The SDK takes slippage as a decimal.
+        // Same vault network (e.g. EVM→EVM): SDK can create the caller's own
+        // deposit address. Across networks (EVM→Solana/Tron) a recipient vault
+        // address is required.
+        const needsRecipient =
+          receiveVaultNetworkOf(chainId) !==
+          receiveVaultNetworkOf(destinationToken.chainId);
+        if (needsRecipient && !recipientAddress) {
+          throw new Error(
+            "Deposit address required when bridging to a different network type",
+          );
+        }
+
+        // The SDK takes slippage as a decimal (1% → 0.01).
         const result = await hinkal.bridgePrivateToPrivate(
           chainId,
           token.erc20TokenAddress,

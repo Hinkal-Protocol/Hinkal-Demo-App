@@ -12,6 +12,8 @@ import { Withdraw } from "./pages/Withdraw";
 import { Transfer } from "./pages/Transfer";
 import { MultiSend } from "./pages/MultiSend";
 import { Receive } from "./pages/Receive";
+import { Bridge } from "./pages/Bridge";
+import { Recover } from "./pages/Recover";
 import { PrivateBridge } from "./pages/PrivateBridge";
 import { DepositAddress } from "./pages/DepositAddress";
 
@@ -37,6 +39,8 @@ const App = () => {
               {activeTab === AppTab.Swap && <Swap />}
               {activeTab === AppTab.MultiSend && <MultiSend />}
               {activeTab === AppTab.Receive && <Receive />}
+              {activeTab === AppTab.Bridge && <Bridge />}
+              {activeTab === AppTab.Recover && <Recover />}
               {activeTab === AppTab.PrivateBridge && <PrivateBridge />}
               {activeTab === AppTab.DepositAddress && <DepositAddress />}
             </section>

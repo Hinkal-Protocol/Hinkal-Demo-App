@@ -20,6 +20,8 @@ import {
   getErc20Balance,
   getNativeBalance,
 } from "../utils/wallet-balance.utils";
+import { getSolanaPublicBalance } from "../utils/getSolanaPublicBalance";
+import { isSolanaLike } from "../constants/solana-chain.constants";
 
 interface TokenAmountInputInterface {
   buttonWrapperStyles?: string;
@@ -65,13 +67,19 @@ export const TokenAmountInput = ({
         return;
       }
       try {
-        const balance = isNative
+        const balance = isSolanaLike(chainId)
+          ? await getSolanaPublicBalance(
+              walletAddress,
+              selectedToken.erc20TokenAddress,
+            )
+          : isNative
           ? await getNativeBalance(chainId, walletAddress)
           : await getErc20Balance(
               chainId,
               selectedToken.erc20TokenAddress,
               walletAddress,
             );
+        if (balance === null) throw new Error("Balance unavailable");
         if (!cancelled) {
           setWalletBalanceDisplay(
             `${Number(
