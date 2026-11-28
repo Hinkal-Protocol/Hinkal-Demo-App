@@ -9,7 +9,7 @@ interface NavigationBarProps {
   setActiveTab: Dispatch<SetStateAction<AppTab>>;
 }
 
-const buttonClassName = "flex-1 min-w-0";
+const buttonClassName = "flex-none";
 
 export const NavigationBar = ({
   activeTab,
@@ -25,8 +25,8 @@ export const NavigationBar = ({
     [hinkal, chainId],
   );
   return (
-    <div className="mt-[4%] xl:flex h-12 mb-4 text-[15px] font-semibold border-b border-hinkal-blue-200 block relative">
-      <div className="flex xl:h-full h-1 xl:py-0 py-2 w-full align-top">
+    <div className="mt-[4%] xl:flex h-14 mb-4 text-[16px] font-semibold border-b border-hinkal-blue-200 block relative">
+      <div className="flex xl:h-full h-auto xl:py-0 py-2 w-full items-end gap-x-4 overflow-x-auto">
         <div className={buttonClassName}>
           <TabButton
             isActive={activeTab === AppTab.Deposit}
@@ -87,6 +87,20 @@ export const NavigationBar = ({
             onClick={() => setActiveTab(AppTab.Receive)}
             disabled={receiveDisabled}
             disabledTooltip="Receive address not available on this network"
+          />
+        </div>
+        <div className={buttonClassName}>
+          <TabButton
+            isActive={activeTab === AppTab.PrivateBridge}
+            title="Private Bridge"
+            onClick={() => setActiveTab(AppTab.PrivateBridge)}
+          />
+        </div>
+        <div className={buttonClassName}>
+          <TabButton
+            isActive={activeTab === AppTab.DepositAddress}
+            title="Deposit Address"
+            onClick={() => setActiveTab(AppTab.DepositAddress)}
           />
         </div>
       </div>

@@ -14,6 +14,8 @@ import { MultiSend } from "./pages/MultiSend";
 import { Receive } from "./pages/Receive";
 import { Bridge } from "./pages/Bridge";
 import { Recover } from "./pages/Recover";
+import { PrivateBridge } from "./pages/PrivateBridge";
+import { DepositAddress } from "./pages/DepositAddress";
 
 const App = () => {
   const [activeTab, setActiveTab] = useState(AppTab.Deposit);
@@ -39,6 +41,8 @@ const App = () => {
               {activeTab === AppTab.Receive && <Receive />}
               {activeTab === AppTab.Bridge && <Bridge />}
               {activeTab === AppTab.Recover && <Recover />}
+              {activeTab === AppTab.PrivateBridge && <PrivateBridge />}
+              {activeTab === AppTab.DepositAddress && <DepositAddress />}
             </section>
           </main>
           <Footer />
