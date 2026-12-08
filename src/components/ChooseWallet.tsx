@@ -19,8 +19,14 @@ import {
   prepareWagmiHinkal,
   prepareWagmiHinkalFromNullifyingKey,
 } from "@hinkal/common/providers/prepareWagmiHinkal";
-import { prepareTronHinkal } from "@hinkal/common/providers/prepareTronHinkal";
-import { prepareSolanaHinkal } from "@hinkal/common/providers/prepareSolanaHinkal";
+import {
+  prepareTronHinkal,
+  prepareTronHinkalFromNullifyingKey,
+} from "@hinkal/common/providers/prepareTronHinkal";
+import {
+  prepareSolanaHinkal,
+  prepareSolanaHinkalFromNullifyingKey,
+} from "@hinkal/common/providers/prepareSolanaHinkal";
 import { TRON_CHAIN_ID } from "../constants/tron-chain.constants";
 import { Wallet, useWallet } from "@tronweb3/tronwallet-adapter-react-hooks";
 import { AdapterState } from "@tronweb3/tronwallet-abstract-adapter";
@@ -127,13 +133,15 @@ export const ChooseWallet = ({
         const { address } = walletItem.adapter;
         if (!address) throw new Error("Tron address not available");
 
-        const hinkal = await prepareTronHinkal(
-          {
+        const connection = {
             address,
             signerAdapter: walletItem.adapter,
-          } as any,
-          { ...hinkalConfig, tronChainOverride: TRON_CHAIN_ID },
-        );
+          } as any;
+        const tronConfig = { ...hinkalConfig, tronChainOverride: TRON_CHAIN_ID };
+        const key = readOnlyKey.trim();
+        const hinkal = key
+          ? await prepareTronHinkalFromNullifyingKey(connection, key, tronConfig)
+          : await prepareTronHinkal(connection, tronConfig);
         finalize(hinkal, TRON_CHAIN_ID);
       } catch (err) {
         toast.error(`Tron wallet connection failed: ${err || "Unknown error"}`);
@@ -142,7 +150,7 @@ export const ChooseWallet = ({
         setIsConnecting?.(false);
       }
     },
-    [finalize, setIsConnecting, hinkalConfig],
+    [finalize, setIsConnecting, readOnlyKey, hinkalConfig],
   );
 
   const handleSelectSolanaAdapter = useCallback(
@@ -168,8 +176,7 @@ export const ChooseWallet = ({
           signMessage: (message: Uint8Array) => Promise<Uint8Array>;
         };
 
-        const hinkal = await prepareSolanaHinkal(
-          {
+        const connection = {
             publicKey,
             adapter,
             signTransaction: (tx: unknown) => signerAdapter.signTransaction(tx),
@@ -179,10 +186,11 @@ export const ChooseWallet = ({
               signature: await signerAdapter.signMessage(message),
               publicKey,
             }),
-          } as any,
-          undefined,
-          hinkalConfig
-        );
+          } as any;
+        const key = readOnlyKey.trim();
+        const hinkal = key
+          ? await prepareSolanaHinkalFromNullifyingKey(connection, key, undefined, hinkalConfig)
+          : await prepareSolanaHinkal(connection, undefined, hinkalConfig);
 
         // Keep the wallet-adapter context in sync with the adapter we connected.
         selectSolanaWallet(adapter.name);
@@ -196,7 +204,7 @@ export const ChooseWallet = ({
         setIsConnecting?.(false);
       }
     },
-    [finalize, setIsConnecting, selectSolanaWallet, hinkalConfig],
+    [finalize, setIsConnecting, selectSolanaWallet, readOnlyKey, hinkalConfig],
   );
 
   return (
