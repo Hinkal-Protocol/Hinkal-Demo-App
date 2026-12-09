@@ -124,6 +124,7 @@ export const Withdraw = () => {
       !withdrawAmount ||
       !recipientAddress ||
       isProcessing ||
+      isFeeLoading ||
       exceedsBalance,
     [
       hinkal,
@@ -131,6 +132,7 @@ export const Withdraw = () => {
       withdrawAmount,
       recipientAddress,
       isProcessing,
+      isFeeLoading,
       exceedsBalance,
     ],
   );
