@@ -17,10 +17,13 @@ export const useFee = (
 
   useEffect(() => {
     let isCancelled = false;
+    setFeeStructure(undefined);
 
     const fetch = async () => {
-      if (!hinkal || !chainId || !feeToken) return;
-      if (feeToken.chainId !== chainId) return;
+      if (!hinkal || !chainId || !feeToken || feeToken.chainId !== chainId) {
+        setIsFeeLoading(false);
+        return;
+      }
       try {
         setIsFeeLoading(true);
         const result = await hinkal.getFeeStructure(
